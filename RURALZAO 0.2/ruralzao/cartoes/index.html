@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruralzão — Cartões</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main class="container">
+
+  <div class="page-title">Cartões &amp; Disciplina</div>
+  <div class="page-sub">controle disciplinar · 2 amarelos ou 1 vermelho = suspenso</div>
+  <div class="registro-box">
+    <h3>🟨🟥 Registrar Cartão</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cart-nome">Nome do Jogador</label>
+        <input class="form-input" id="cart-nome" type="text" placeholder="Ex: Carlinhos">
+      </div>
+      <div class="form-group">
+        <label for="cart-time">Time</label>
+        <select class="form-select" id="cart-time"></select>
+      </div>
+      <div class="form-group small">
+        <label for="cart-amarelo">Amarelos</label>
+        <input class="form-input" id="cart-amarelo" type="number" min="0" max="20" value="1">
+      </div>
+      <div class="form-group small">
+        <label for="cart-vermelho">Vermelhos</label>
+        <input class="form-input" id="cart-vermelho" type="number" min="0" max="20" value="0">
+      </div>
+      <button class="btn-add" onclick="adicionarCartao()">+ Registrar</button>
+    </div>
+  </div>
+  <div class="filtro-bar">
+    <input class="filtro-input" id="filtro-cartoes" type="text" placeholder="🔍 Filtrar por jogador ou time..." oninput="renderCartoes()">
+  </div>
+  <div class="classif-table-wrap">
+    <table class="classif-table">
+      <thead>
+        <tr>
+          <th style="width:60px;">#</th>
+          <th>Jogador</th>
+          <th style="text-align:left;">Time</th>
+          <th>🟨 Amarelos</th>
+          <th>🟥 Vermelhos</th>
+          <th>Situação</th>
+          <th style="width:170px;">Ações</th>
+        </tr>
+      </thead>
+      <tbody id="cartoes-body"></tbody>
+    </table>
+    <div class="classif-legend">
+      <span><div class="cl-bar" style="background:#ffd633;"></div>Pendurado (1 Amarelo)</span>
+      <span><div class="cl-bar" style="background:#ff6b6b;"></div>Suspenso (2+ Amarelos ou Vermelho)</span>
+    </div>
+  </div>
+</main>
+<footer>Ruralzão © 2026 — Campeonato do Interior</footer>
+<script src="../assets/js/dados.js"></script>
+<script>
+renderHeader('cartoes');
+
+const CARTOES_INICIAIS = [
+  { id: 1, nome: 'Carlos Eduardo', time: 'Boca jr', amarelos: 2, vermelhos: 0 },
+  { id: 2, nome: 'Bruno Lima', time: 'Verdão', amarelos: 1, vermelhos: 1 },
+  { id: 3, nome: 'Felipe Rocha', time: 'Cantinho', amarelos: 1, vermelhos: 0 },
+  { id: 4, nome: 'André Souza', time: 'real rodrigo', amarelos: 1, vermelhos: 0 },
+];
+function getCartoes() {
+  const raw = localStorage.getItem('ruralzao_cartoes');
+  if (!raw) { localStorage.setItem('ruralzao_cartoes', JSON.stringify(CARTOES_INICIAIS)); return [...CARTOES_INICIAIS]; }
+  return JSON.parse(raw);
+}
+function setCartoes(lista) { localStorage.setItem('ruralzao_cartoes', JSON.stringify(lista)); }
+function adicionarCartao() {
+  const nome = document.getElementById('cart-nome').value.trim();
+  const time = document.getElementById('cart-time').value;
+  const amarelos = parseInt(document.getElementById('cart-amarelo').value) || 0;
+  const vermelhos = parseInt(document.getElementById('cart-vermelho').value) || 0;
+  if (!nome || (amarelos <= 0 && vermelhos <= 0)) return alert('Informe o jogador e pelo menos 1 cartão.');
+  const lista = getCartoes();
+  const ex = lista.find(j => j.nome.toLowerCase() === nome.toLowerCase() && j.time === time);
+  if (ex) { ex.amarelos += amarelos; ex.vermelhos += vermelhos; }
+  else lista.push({ id: Date.now(), nome, time, amarelos, vermelhos });
+  setCartoes(lista);
+  document.getElementById('cart-nome').value = '';
+  document.getElementById('cart-amarelo').value = '1';
+  document.getElementById('cart-vermelho').value = '0';
+  renderCartoes();
+}
+function alterarCartao(id, tipo, delta) {
+  let lista = getCartoes();
+  const j = lista.find(x => x.id === id);
+  if (!j) return;
+  j[tipo] = Math.max(0, (j[tipo] || 0) + delta);
+  if (j.amarelos === 0 && j.vermelhos === 0) lista = lista.filter(x => x.id !== id);
+  setCartoes(lista);
+  renderCartoes();
+}
+function removerCartao(id) { setCartoes(getCartoes().filter(x => x.id !== id)); renderCartoes(); }
+function renderCartoes() {
+  const termo = (document.getElementById('filtro-cartoes').value || '').toLowerCase();
+  const lista = getCartoes()
+    .sort((a, b) => (b.vermelhos * 3 + b.amarelos) - (a.vermelhos * 3 + a.amarelos) || a.nome.localeCompare(b.nome))
+    .filter(j => j.nome.toLowerCase().includes(termo) || j.time.toLowerCase().includes(termo));
+  const body = document.getElementById('cartoes-body');
+  if (!lista.length) { body.innerHTML = `<tr><td colspan="7" style="padding:28px;color:#6a8a50;">Nenhum jogador com cartão registrado.</td></tr>`; return; }
+  body.innerHTML = lista.map((j, i) => {
+    const pos = i + 1;
+    const suspenso = j.vermelhos >= 1 || j.amarelos >= 2;
+    const pendurado = !suspenso && j.amarelos === 1;
+    const situacao = suspenso ? '<span class="status-suspenso">Suspenso</span>' : pendurado ? '<span class="status-pendurado">Pendurado</span>' : '<span class="status-regular">Regular</span>';
+    return `<tr class="${suspenso ? 'zona-rebaixado' : ''}">
+      <td><span class="pos-badge ${suspenso ? 'reb' : ''}">${pos}</span></td>
+      <td>${j.nome}</td>
+      <td style="text-align:left;color:#8aac70;">${j.time}</td>
+      <td><span class="cartao-badge cartao-amarelo">${j.amarelos}</span></td>
+      <td><span class="cartao-badge cartao-vermelho">${j.vermelhos}</span></td>
+      <td>${situacao}</td>
+      <td>
+        <button class="mini-btn" onclick="alterarCartao(${j.id}, 'amarelos', 1)">+🟨</button>
+        <button class="mini-btn" onclick="alterarCartao(${j.id}, 'vermelhos', 1)">+🟥</button>
+        <button class="mini-btn" onclick="alterarCartao(${j.id}, 'amarelos', -1)">-🟨</button>
+        <button class="mini-btn del" onclick="removerCartao(${j.id})">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+popularSelectTimes('cart-time');
+renderCartoes();
+</script>
+</body>
+</html>

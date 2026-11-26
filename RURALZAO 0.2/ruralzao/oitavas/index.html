@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruralzão — Oitavas de Final</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main class="container">
+
+  <div class="page-title">Oitavas de Final</div>
+  <div class="page-sub">16 classificados · jogo único · vencedor avança</div>
+  <div class="fase-intro">
+    <div class="fase-intro-icon">⚔️</div>
+    <div class="fase-intro-text">
+      <h3>Cruzamento dos Grupos</h3>
+      <p>1º do grupo A enfrenta 2º do H, e assim por diante. Jogo único — quem vencer avança às quartas. Em caso de empate, vai para pênaltis.</p>
+    </div>
+  </div>
+  <div class="oitavas-grid" id="oitavas-container"></div>
+  <div class="fase-resumo">
+    <div class="resumo-header"><h3>🏆 Classificados para as Quartas</h3></div>
+    <div id="resumo-classificados-oitavas"></div>
+  </div>
+</main>
+<footer>Ruralzão © 2026 — Campeonato do Interior</footer>
+<script src="../assets/js/dados.js"></script>
+<script>
+renderHeader('oitavas');
+
+function salvarJogo(fase, id) {
+  const gcasa = parseInt(document.getElementById(`gc-${fase}-${id}`).value);
+  const gfora = parseInt(document.getElementById(`gf-${fase}-${id}`).value);
+  const penalti = document.getElementById(`pen-${fase}-${id}`)?.checked || false;
+  if (isNaN(gcasa) || isNaN(gfora) || gcasa < 0 || gfora < 0) return alert('Insira placar válido.');
+  salvarResultado(fase, id, gcasa, gfora, penalti);
+  renderOitavas();
+}
+function limparJogo(fase, id) { limparResultado(fase, id); renderOitavas(); }
+function renderOitavas() {
+  const confrontos = getOitavasConfrontos();
+  document.getElementById('oitavas-container').innerHTML = confrontos.map(c => jogoCardHTML({
+    fase: 'oit', id: c.jogo, label: `Jogo ${c.jogo} · Oitavas`,
+    casaNome: c.casa.time.nome, foraNome: c.fora.time.nome,
+    casaBadge: `${c.casa.pos} Grupo ${c.casa.grupo}`, foraBadge: `${c.fora.pos} Grupo ${c.fora.grupo}`,
+    local: c.local, data: c.data
+  })).join('');
+  const div = document.getElementById('resumo-classificados-oitavas');
+  const classificados = [];
+  confrontos.forEach(c => {
+    const res = getResultado('oit', c.jogo);
+    if (res) {
+      let vencedor = res.gcasa > res.gfora ? c.casa.time.nome : (res.gfora > res.gcasa ? c.fora.time.nome : null);
+      if (vencedor) classificados.push({ nome: vencedor, placar: `${res.gcasa}×${res.gfora}${res.penalti ? ' (pênaltis)' : ''}`, jogo: c.jogo });
+    }
+  });
+  if (!classificados.length) { div.innerHTML = `<div class="resumo-empty">Nenhum jogo encerrado ainda</div>`; return; }
+  div.innerHTML = '<div class="classificados-grid">' + classificados.map(t =>
+    `<div class="classif-chip"><span class="classif-chip-jogo">Jogo ${t.jogo}</span><span class="classif-chip-nome">✓ ${t.nome}</span><span class="classif-chip-placar">${t.placar}</span></div>`
+  ).join('') + '</div>';
+}
+renderOitavas();
+</script>
+</body>
+</html>

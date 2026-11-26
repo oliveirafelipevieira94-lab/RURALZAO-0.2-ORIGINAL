@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruralzão — Grupos</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main class="container">
+
+  <div class="page-title">Fase de Grupos</div>
+  <div class="page-sub">8 grupos · 4 times cada · top 2 avançam</div>
+  <div class="grupos-grid" id="grupos-container"></div>
+</main>
+<footer>Ruralzão © 2026 — Campeonato do Interior</footer>
+<script src="../assets/js/dados.js"></script>
+<script>
+renderHeader('grupos');
+
+const container = document.getElementById('grupos-container');
+grupos.forEach(g => {
+  const sorted = sortTimes(g.times);
+  let html = `
+    <div class="grupo-card">
+      <div class="grupo-header">
+        <div class="grupo-letter">${g.letra}</div>
+        <div class="grupo-title">Grupo ${g.letra}</div>
+      </div>
+      <table class="grupo-table">
+        <thead><tr><th>Time</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th>Pts</th></tr></thead>
+        <tbody>`;
+  sorted.forEach((t, i) => {
+    const pts = calcPts(t), sg = calcSG(t);
+    const rowClass = i < 2 ? 'classificado' : 'rebaixado';
+    const sgClass = sg > 0 ? 'sg-pos' : sg < 0 ? 'sg-neg' : '';
+    html += `<tr class="${rowClass}">
+      <td><span class="pos-num">${i+1}</span>${t.nome}</td>
+      <td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td>
+      <td>${t.gp}</td><td>${t.gc}</td>
+      <td class="${sgClass}">${sg > 0 ? '+' : ''}${sg}</td>
+      <td class="pts-col">${pts}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>
+    <div class="legend">
+      <span><div class="legend-dot" style="background:#4aaa30;"></div>Classificado</span>
+      <span><div class="legend-dot" style="background:#cc3333;"></div>Rebaixado</span>
+    </div></div>`;
+  container.innerHTML += html;
+});
+</script>
+</body>
+</html>

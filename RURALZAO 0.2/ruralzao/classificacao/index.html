@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruralzão — Classificação</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main class="container">
+
+  <div class="page-title">Classificação Geral</div>
+  <div class="page-sub">32 times · 16 classificados · 16 rebaixados</div>
+  <div class="classif-table-wrap">
+    <table class="classif-table">
+      <thead>
+        <tr><th>#</th><th>Time</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th>Pts</th></tr>
+      </thead>
+      <tbody id="classif-body"></tbody>
+    </table>
+    <div class="classif-legend">
+      <span><div class="cl-bar" style="background:#4aaa30;"></div>Classificado (1º e 2º)</span>
+      <span><div class="cl-bar" style="background:#cc3333;"></div>Rebaixado (3º e 4º)</span>
+    </div>
+  </div>
+</main>
+<footer>Ruralzão © 2026 — Campeonato do Interior</footer>
+<script src="../assets/js/dados.js"></script>
+<script>
+renderHeader('classificacao');
+
+const allTimes = [];
+grupos.forEach(g => sortTimes(g.times).forEach((t, i) => allTimes.push({ ...t, grupo: g.letra, posGrupo: i + 1 })));
+allTimes.sort((a, b) => (calcPts(b) - calcPts(a)) || (calcSG(b) - calcSG(a)) || (b.gp - a.gp));
+const body = document.getElementById('classif-body');
+let html = '';
+allTimes.forEach((t, i) => {
+  const pos = i + 1, pts = calcPts(t), sg = calcSG(t);
+  const isRebaixado = pos > 16;
+  if (pos === 17) html += `<tr class="divider-row"><td colspan="10">⬇ Zona de Rebaixamento</td></tr>`;
+  const posClass = pos <= 3 ? 'top' : isRebaixado ? 'reb' : '';
+  const rowClass = isRebaixado ? 'zona-rebaixado' : 'zona-classif';
+  const sgClass = sg > 0 ? 'sg-pos' : sg < 0 ? 'sg-neg' : '';
+  html += `<tr class="${rowClass}">
+    <td><span class="pos-badge ${posClass}">${pos}</span></td>
+    <td>${t.nome}${isRebaixado ? '<span class="rebaixado-tag">rebaixado</span>' : ''}</td>
+    <td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td>
+    <td>${t.gp}</td><td>${t.gc}</td>
+    <td class="${sgClass}" style="font-weight:600;">${sg > 0 ? '+' : ''}${sg}</td>
+    <td class="pts-big">${pts}</td>
+  </tr>`;
+});
+body.innerHTML = html;
+</script>
+</body>
+</html>

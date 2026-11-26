@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruralzão — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0a1206;
+    padding: 20px;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(255,255,255,0.012) 50px, rgba(255,255,255,0.012) 51px),
+      repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(255,255,255,0.012) 50px, rgba(255,255,255,0.012) 51px);
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(42,106,24,0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .login-box {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(160deg, #142210 0%, #0c1908 100%);
+    border: 1px solid rgba(200,148,10,0.4);
+    border-radius: 16px;
+    padding: 40px 40px 38px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.75), 0 0 0 1px rgba(200,148,10,0.12) inset;
+  }
+  .login-logo { text-align: center; margin-bottom: 26px; }
+  .login-logo-escudo {
+    width: 145px;
+    height: 145px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.65));
+  }
+  .login-logo-escudo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .login-logo-title { font-family: 'Bebas Neue', sans-serif; font-size: 46px; color: #f0b828; letter-spacing: 4px; line-height: 1; display: block; }
+  .login-logo-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 5px; color: #7aaa5a; text-transform: uppercase; margin-top: 4px; display: block; }
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(200,148,10,0.35), transparent); margin-bottom: 24px; }
+  label { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #8aac70; margin-bottom: 8px; display: block; }
+  .input-wrap { position: relative; margin-bottom: 18px; }
+  input {
+    width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(200,148,10,0.25);
+    border-radius: 6px; padding: 12px 16px; font-family: 'Barlow', sans-serif;
+    font-size: 15px; color: #f5edd8; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus { border-color: #f0b828; box-shadow: 0 0 0 3px rgba(200,148,10,0.12); }
+  .toggle-pass {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: #7a9a60; cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .toggle-pass:hover { color: #f0b828; }
+  .btn {
+    width: 100%; background: linear-gradient(135deg, #c8940a, #a07808); color: #0a1606;
+    border: none; border-radius: 6px; padding: 14px; font-family: 'Bebas Neue', sans-serif;
+    font-size: 21px; letter-spacing: 3px; cursor: pointer; margin-top: 4px; transition: all 0.2s;
+  }
+  .btn:hover { background: linear-gradient(135deg, #f0b828, #c8940a); transform: translateY(-1px); }
+  .error {
+    color: #ff7b7b; background: rgba(180,40,40,0.18); border: 1px solid rgba(180,40,40,0.35);
+    border-radius: 6px; padding: 10px; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; letter-spacing: 1px; text-align: center; margin-top: 16px;
+    display: none;
+  }
+  .error.show { display: block; }
+  .credenciais-info {
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);
+    text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px;
+    letter-spacing: 1.5px; color: #6a9050;
+  }
+  .credenciais-info strong { color: #c8940a; }
+</style>
+</head>
+<body>
+<div class="login-box">
+  <div class="login-logo">
+    <div class="login-logo-escudo">
+      <img src="../rural.img.png" alt="Escudo Ruralzão Pedro II 2026">
+    </div>
+    <span class="login-logo-title">Ruralzão</span>
+    <span class="login-logo-sub">Pedro II — 2026</span>
+  </div>
+  <div class="divider"></div>
+  <form onsubmit="event.preventDefault(); doLogin();">
+    <label for="user">Login (Usuário)</label>
+    <div class="input-wrap">
+      <input id="user" type="text" placeholder="Digite seu login" autocomplete="username" required autofocus>
+    </div>
+    <label for="pass">Senha</label>
+    <div class="input-wrap">
+      <input id="pass" type="password" placeholder="Digite sua senha" autocomplete="current-password" required style="padding-right: 64px;">
+      <button type="button" class="toggle-pass" onclick="toggleSenha()">Mostrar</button>
+    </div>
+    <button type="submit" class="btn">Entrar no Site</button>
+  </form>
+  <div class="error" id="error">Login ou senha incorretos. Tente novamente.</div>
+  <div class="credenciais-info">
+    Acesso: <strong>admin</strong> / <strong>ruralzao</strong> &nbsp;|&nbsp; <strong>ruralzao</strong> / <strong>12345678</strong>
+  </div>
+</div>
+<script>
+  if (sessionStorage.getItem('ruralzao_logado') === '1') {
+    window.location.replace('../inicio/index.html');
+  }
+
+  const CREDENCIAIS = [
+    { usuario: 'admin',    senha: 'ruralzao' },
+    { usuario: 'ruralzao', senha: '12345678' },
+  ];
+
+  function toggleSenha() {
+    const input = document.getElementById('pass');
+    const btn = document.querySelector('.toggle-pass');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = 'Ocultar';
+    } else {
+      input.type = 'password';
+      btn.textContent = 'Mostrar';
+    }
+  }
+
+  function doLogin() {
+    const user = document.getElementById('user').value.trim().toLowerCase();
+    const pass = document.getElementById('pass').value;
+    const ok = CREDENCIAIS.some(c => c.usuario === user && c.senha === pass);
+    if (ok) {
+      sessionStorage.setItem('ruralzao_logado', '1');
+      sessionStorage.setItem('ruralzao_usuario', user);
+      window.location.href = '../inicio/index.html';
+    } else {
+      const err = document.getElementById('error');
+      err.classList.add('show');
+      document.getElementById('pass').value = '';
+      document.getElementById('pass').focus();
+      setTimeout(() => err.classList.remove('show'), 3500);
+    }
+  }
+</script>
+</body>
+</html>

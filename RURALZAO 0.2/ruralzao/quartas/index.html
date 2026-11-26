@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruralzão — Quartas de Final</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main class="container">
+
+  <div class="page-title">Quartas de Final</div>
+  <div class="page-sub">8 times · ida e volta · soma de gols decide</div>
+  <div class="fase-intro">
+    <div class="fase-intro-icon">🏟️</div>
+    <div class="fase-intro-text">
+      <h3>Dois Jogos por Confronto</h3>
+      <p>Cada duelo tem jogo de ida e jogo de volta. Quem somar mais gols no agregado avança à semifinal. Em caso de empate no agregado, a decisão vai para pênaltis.</p>
+    </div>
+  </div>
+  <div id="quartas-container"></div>
+  <div class="fase-resumo">
+    <div class="resumo-header"><h3>🏆 Classificados para a Semifinal</h3></div>
+    <div id="resumo-classificados-quartas"></div>
+  </div>
+</main>
+<footer>Ruralzão © 2026 — Campeonato do Interior</footer>
+<script src="../assets/js/dados.js"></script>
+<script>
+renderHeader('quartas');
+
+function salvarJogo(fase, id) {
+  const gcasa = parseInt(document.getElementById(`gc-${fase}-${id}`).value);
+  const gfora = parseInt(document.getElementById(`gf-${fase}-${id}`).value);
+  const penalti = document.getElementById(`pen-${fase}-${id}`)?.checked || false;
+  if (isNaN(gcasa) || isNaN(gfora) || gcasa < 0 || gfora < 0) return alert('Insira placar válido.');
+  salvarResultado(fase, id, gcasa, gfora, penalti);
+  renderQuartas();
+}
+function limparJogo(fase, id) { limparResultado(fase, id); renderQuartas(); }
+function renderQuartas() {
+  const container = document.getElementById('quartas-container');
+  let html = '';
+  for (let q = 1; q <= 4; q++) {
+    const fix = QUARTAS_FIXAS.find(x => x.q === q);
+    const locais = LOCAIS_QUARTAS[q - 1];
+    const idaHTML = jogoCardHTML({ fase: 'qida', id: q, label: `Quarta ${q} — Jogo de Ida`, legBadge: { cls: 'ida', txt: 'Jogo de Ida' }, casaNome: fix.casa, foraNome: fix.fora, local: locais.ida, data: locais.dataIda });
+    const voltaHTML = jogoCardHTML({ fase: 'qvolta', id: q, label: `Quarta ${q} — Jogo de Volta`, legBadge: { cls: 'volta', txt: 'Jogo de Volta' }, casaNome: fix.fora, foraNome: fix.casa, local: locais.volta, data: locais.dataVolta });
+    const resIda = getResultado('qida', q), resVolta = getResultado('qvolta', q);
+    let aggCasa = (resIda ? resIda.gcasa : 0) + (resVolta ? resVolta.gfora : 0);
+    let aggFora = (resIda ? resIda.gfora : 0) + (resVolta ? resVolta.gcasa : 0);
+    let aggHtml = '';
+    if (resIda || resVolta) {
+      const casaLider = aggCasa > aggFora, foraLider = aggFora > aggCasa;
+      let badge = (resIda && resVolta)
+        ? (casaLider ? `<span class="agg-classificado-badge">✓ ${fix.casa} classificado</span>` : foraLider ? `<span class="agg-classificado-badge">✓ ${fix.fora} classificado</span>` : `<span class="agg-classificado-badge">⚡ Empate · Pênaltis</span>`)
+        : `<span class="agg-aguardando">Parcial</span>`;
+      aggHtml = `<div class="confronto-agregado"><div class="agregado-info"><span class="agregado-info-label">Agregado</span><div class="agregado-score-display"><div class="agg-time"><span class="agg-time-nome">${fix.casa}</span><span class="agg-time-gols ${casaLider?'lider':''}">${aggCasa}</span></div><span class="agg-sep">×</span><div class="agg-time"><span class="agg-time-nome">${fix.fora}</span><span class="agg-time-gols ${foraLider?'lider':''}">${aggFora}</span></div></div></div>${badge}</div>`;
+    }
+    html += `<div class="quartas-confronto-wrap"><div class="confronto-header"><span class="confronto-titulo">Quarta ${q}</span><span class="confronto-times-header">${fix.casa}<span class="sep">×</span>${fix.fora}</span></div><div class="confronto-jogos">${idaHTML}${voltaHTML}</div>${aggHtml}</div>`;
+  }
+  container.innerHTML = html;
+  const div = document.getElementById('resumo-classificados-quartas');
+  const classificados = [];
+  for (let q = 1; q <= 4; q++) {
+    const fix = QUARTAS_FIXAS.find(x => x.q === q);
+    const rI = getResultado('qida', q), rV = getResultado('qvolta', q);
+    if (rI && rV) {
+      const aC = rI.gcasa + rV.gfora, aF = rI.gfora + rV.gcasa;
+      classificados.push({ nome: aC > aF ? fix.casa : (aF > aC ? fix.fora : '⚡ Pênaltis'), agg: `${aC}×${aF}`, q });
+    }
+  }
+  div.innerHTML = classificados.length ? '<div class="classificados-grid">' + classificados.map(t => `<div class="classif-chip"><span class="classif-chip-jogo">Quarta ${t.q}</span><span class="classif-chip-nome">✓ ${t.nome}</span><span class="classif-chip-placar">Agg. ${t.agg}</span></div>`).join('') + '</div>' : `<div class="resumo-empty">Nenhuma quarta encerrada ainda</div>`;
+}
+renderQuartas();
+</script>
+</body>
+</html>

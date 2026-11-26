@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruralzão — Semifinal & Final</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main class="container">
+
+  <div class="page-title">Semifinal &amp; Final</div>
+  <div class="page-sub">jogo único · campeão do ruralzão</div>
+  <div class="fase-intro">
+    <div class="fase-intro-icon">🏆</div>
+    <div class="fase-intro-text">
+      <h3>Decisão em Jogo Único</h3>
+      <p>Semifinal e Final são disputadas em partida única. Em caso de empate no tempo regulamentar, disputa de pênaltis decide o classificado / campeão.</p>
+    </div>
+  </div>
+  <div class="fase-section-title"><h2>Semifinal</h2></div>
+  <div class="semi-grid" id="semi-container"></div>
+  <div class="fase-section-title"><h2>🏆 Final</h2></div>
+  <div class="final-wrap" id="final-container"></div>
+  <div class="fase-resumo" style="margin-top:32px;">
+    <div class="resumo-header"><h3>🥇 Campeão do Ruralzão 2026</h3></div>
+    <div id="resumo-campeao"></div>
+  </div>
+</main>
+<footer>Ruralzão © 2026 — Campeonato do Interior</footer>
+<script src="../assets/js/dados.js"></script>
+<script>
+renderHeader('semifinal');
+
+function salvarJogo(fase, id) {
+  const gcasa = parseInt(document.getElementById(`gc-${fase}-${id}`).value);
+  const gfora = parseInt(document.getElementById(`gf-${fase}-${id}`).value);
+  const penalti = document.getElementById(`pen-${fase}-${id}`)?.checked || false;
+  if (isNaN(gcasa) || isNaN(gfora) || gcasa < 0 || gfora < 0) return alert('Insira placar válido.');
+  salvarResultado(fase, id, gcasa, gfora, penalti);
+  renderSemiFinal();
+}
+function limparJogo(fase, id) { limparResultado(fase, id); renderSemiFinal(); }
+function getVencedorQuarta(q) {
+  const fix = QUARTAS_FIXAS.find(x => x.q === q);
+  const rI = getResultado('qida', q), rV = getResultado('qvolta', q);
+  if (!rI || !rV) return null;
+  const aC = rI.gcasa + rV.gfora, aF = rI.gfora + rV.gcasa;
+  if (aC > aF) return { nome: fix.casa, badge: `Venc. Quarta ${q}` };
+  if (aF > aC) return { nome: fix.fora, badge: `Venc. Quarta ${q}` };
+  return { nome: '— Pênaltis —', badge: `Quarta ${q}` };
+}
+function getVencedorSemi(s) {
+  const res = getResultado('semi', s);
+  const par = [[1,3],[2,4]][s-1];
+  const t1 = getVencedorQuarta(par[0]), t2 = getVencedorQuarta(par[1]);
+  if (!res || !t1 || !t2) return null;
+  if (res.gcasa > res.gfora) return { nome: t1.nome, badge: `Venc. Semi ${s}` };
+  if (res.gfora > res.gcasa) return { nome: t2.nome, badge: `Venc. Semi ${s}` };
+  return null;
+}
+function renderSemiFinal() {
+  let html = '';
+  for (let s = 1; s <= 2; s++) {
+    const par = [[1,3],[2,4]][s-1];
+    const t1 = getVencedorQuarta(par[0]), t2 = getVencedorQuarta(par[1]);
+    html += jogoCardHTML({ fase: 'semi', id: s, label: `Semifinal ${s}`, legBadge: { cls: 'unico', txt: 'Jogo Único' }, casaNome: t1 ? t1.nome : '— Aguardando Quartas —', foraNome: t2 ? t2.nome : '— Aguardando Quartas —', casaBadge: t1 ? t1.badge : '', foraBadge: t2 ? t2.badge : '', local: LOCAIS_SEMI[s-1].local, data: LOCAIS_SEMI[s-1].data });
+  }
+  document.getElementById('semi-container').innerHTML = html;
+  const f1 = getVencedorSemi(1), f2 = getVencedorSemi(2);
+  document.getElementById('final-container').innerHTML = jogoCardHTML({ fase: 'final', id: 1, label: '🏆 GRANDE FINAL', legBadge: { cls: 'unico', txt: 'Jogo Único' }, casaNome: f1 ? f1.nome : '— Aguardando Semifinal —', foraNome: f2 ? f2.nome : '— Aguardando Semifinal —', casaBadge: f1 ? f1.badge : '', foraBadge: f2 ? f2.badge : '', local: LOCAL_FINAL, data: DATA_FINAL, isFinal: true });
+  const divC = document.getElementById('resumo-campeao');
+  const resF = getResultado('final', 1);
+  if (!resF || !f1 || !f2) { divC.innerHTML = `<div class="resumo-empty">A grande final ainda não foi disputada</div>`; return; }
+  const campeao = resF.gcasa > resF.gfora ? f1.nome : (resF.gfora > resF.gcasa ? f2.nome : null);
+  divC.innerHTML = campeao ? `<div style="padding:32px;text-align:center;"><div style="font-size:56px;margin-bottom:12px;">🥇</div><div style="font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--ouro-claro);letter-spacing:4px;">${campeao}</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:4px;text-transform:uppercase;color:#6aaa50;margin-top:8px;">Campeão do Ruralzão 2026</div></div>` : `<div class="resumo-empty">⚡ Empate na Final — decisão nos pênaltis</div>`;
+}
+renderSemiFinal();
+</script>
+</body>
+</html>
